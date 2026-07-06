@@ -17,6 +17,8 @@ func main() {
 		err = runArchive(os.Args[2:])
 	case "doctor":
 		err = runDoctor(os.Args[2:])
+	case "mcp":
+		err = runMCPServer(os.Args[2:])
 	case "-h", "--help", "help":
 		printUsage()
 	default:
@@ -40,6 +42,9 @@ Usage:
 
   archivum doctor [remote-name]
       Check that rclone is installed and the given remote (default "protondrive") is configured.
+
+  archivum mcp
+      Run as an MCP server over stdio (for use as a Claude Desktop MCP server).
 
 Setup:
   1. Install rclone: https://rclone.org/downloads/

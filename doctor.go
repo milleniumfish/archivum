@@ -2,26 +2,34 @@ package main
 
 import (
 	"fmt"
+	"io"
+	"os"
 	"os/exec"
 	"strings"
 )
+
+// doctorCheck verifies rclone is installed and the given remote is
+// configured, writing human-readable progress to out. Shared by the CLI
+// "doctor" command and the MCP "check_setup" tool.
+func doctorCheck(remote string, out io.Writer) error {
+	if _, err := exec.LookPath("rclone"); err != nil {
+		return fmt.Errorf("rclone not found in PATH: install it from https://rclone.org/downloads/")
+	}
+	fmt.Fprintln(out, "rclone: found")
+
+	if err := checkRcloneRemote(remote); err != nil {
+		return err
+	}
+	fmt.Fprintf(out, "remote %q: configured\n", remote)
+	return nil
+}
 
 func runDoctor(args []string) error {
 	remote := "protondrive"
 	if len(args) > 0 {
 		remote = args[0]
 	}
-
-	if _, err := exec.LookPath("rclone"); err != nil {
-		return fmt.Errorf("rclone not found in PATH: install it from https://rclone.org/downloads/")
-	}
-	fmt.Println("rclone: found")
-
-	if err := checkRcloneRemote(remote); err != nil {
-		return err
-	}
-	fmt.Printf("remote %q: configured\n", remote)
-	return nil
+	return doctorCheck(remote, os.Stdout)
 }
 
 // checkRcloneRemote verifies that the given remote name exists in rclone's

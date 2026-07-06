@@ -1,6 +1,6 @@
 # archivum
 
-A small CLI for archiving files to Proton Drive.
+A small CLI, and MCP server, for archiving files to Proton Drive.
 
 Proton does not publish an official Drive CLI or API. `archivum` shells out
 to [rclone](https://rclone.org/), which has a community-maintained
@@ -44,6 +44,40 @@ archivum archive ./photos --dest=/Archives/2026
 # Preview what would be uploaded without transferring anything
 archivum archive ./photos --dest=/Archives/2026 --dry-run
 ```
+
+## Using it as an MCP server in Claude Desktop
+
+archivum can run as an [MCP](https://modelcontextprotocol.io/) server over
+stdio, exposing two tools: `archive_file` and `check_setup`.
+
+1. Build a binary:
+
+   ```
+   go build -o archivum .
+   ```
+
+2. Add it to Claude Desktop's config
+   (`~/Library/Application Support/Claude/claude_desktop_config.json` on
+   macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
+
+   ```json
+   {
+     "mcpServers": {
+       "archivum": {
+         "command": "/absolute/path/to/archivum",
+         "args": ["mcp"]
+       }
+     }
+   }
+   ```
+
+3. Restart Claude Desktop. It will list `archive_file` (archive a local file
+   or directory to Proton Drive) and `check_setup` (verify rclone and the
+   remote are configured) as available tools.
+
+The rclone setup steps above still apply — the MCP server shells out to the
+same `rclone` binary and remote, it does not need or store Proton
+credentials itself.
 
 ## Security notes
 
